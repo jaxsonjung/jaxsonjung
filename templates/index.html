@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OTA 관리 시스템</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 24px;
+        }
+
+        .header h1 {
+            color: #2d3748;
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .header .subtitle {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .card h2 {
+            color: #2d3748;
+            font-size: 20px;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            color: #4a5568;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        input[type="text"],
+        input[type="file"],
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input[type="text"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+        }
+
+        th {
+            background: #f7fafc;
+            color: #2d3748;
+            font-weight: 600;
+            text-align: left;
+            padding: 12px;
+            font-size: 13px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
+            color: #4a5568;
+        }
+
+        tr:hover {
+            background: #f7fafc;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-model {
+            background: #e6fffa;
+            color: #047857;
+        }
+
+        .badge-app {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .badge-code {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .link {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .link:hover {
+            text-decoration: underline;
+        }
+
+        .info-text {
+            color: #718096;
+            font-size: 13px;
+            margin-top: 8px;
+            padding: 12px;
+            background: #f7fafc;
+            border-radius: 6px;
+            border-left: 3px solid #667eea;
+        }
+
+        .deploy-output {
+            background: #1a202c;
+            color: #e2e8f0;
+            padding: 16px;
+            border-radius: 8px;
+            margin-top: 16px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            max-height: 300px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .deploy-output.show {
+            display: block;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #a0aec0;
+        }
+
+        .status-online {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #48bb78;
+            border-radius: 50%;
+            margin-right: 6px;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .card {
+                padding: 16px;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>📡 OTA 관리 시스템</h1>
+            <div class="subtitle">Over-The-Air Update Management • {{ base }}</div>
+        </div>
+
+        <!-- Upload Section -->
+        <div class="card">
+            <h2>📤 파일 업로드</h2>
+            <form action="/api/upload" method="post" enctype="multipart/form-data">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>파일 선택</label>
+                        <input type="file" name="file" required>
+                    </div>
+                    <div class="form-group">
+                        <label>종류 *</label>
+                        <select name="kind" required>
+                            <option value="">선택하세요</option>
+                            <option value="model">Model (.mxq)</option>
+                            <option value="app">App (.tar.gz)</option>
+                            <option value="code">Code (.tar.gz)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>버전 (예: 1.0.1)</label>
+                        <input type="text" name="version" placeholder="1.0.1">
+                    </div>
+                </div>
+                <button type="submit">업로드</button>
+                <div class="info-text">
+                    ℹ️ App과 Code는 반드시 .tar.gz 압축 파일로 업로드하세요. Model은 .mxq 파일만 가능합니다.
+                </div>
+            </form>
+        </div>
+
+        <!-- Files List -->
+        <div class="card">
+            <h2>📦 업로드된 파일</h2>
+            {% if files %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>파일명</th>
+                        <th>종류</th>
+                        <th>버전</th>
+                        <th>SHA256</th>
+                        <th>크기</th>
+                        <th>업로드 시간</th>
+                        <th>다운로드</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for f in files %}
+                    <tr>
+                        <td>{{ f.filename }}</td>
+                        <td>
+                            <span class="badge badge-{{ f.kind }}">{{ f.kind }}</span>
+                        </td>
+                        <td>{{ f.version or '-' }}</td>
+                        <td><code>{{ f.sha256[:16] }}...</code></td>
+                        <td>{{ "%.2f"|format(f.size / 1024 / 1024) }} MB</td>
+                        <td>{{ f.uploaded_at }}</td>
+                        <td>
+                            <a href="/download/{{ f.filename }}" class="link">다운로드</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty-state">
+                <p>업로드된 파일이 없습니다</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Devices -->
+        <div class="card">
+            <h2>🖥️ 연결된 디바이스</h2>
+            {% if devs %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>디바이스 ID</th>
+                        <th>최종 연결</th>
+                        <th>App</th>
+                        <th>Model</th>
+                        <th>Code 버전</th>
+                        <th>FW 버전</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in devs %}
+                    <tr>
+                        <td>
+                            <span class="status-online"></span>
+                            {{ d.device_id }}
+                        </td>
+                        <td>{{ d.last_seen }}</td>
+                        <td>{{ d.app_name }} {{ d.app_version }}</td>
+                        <td>{{ d.model_name }} {{ d.model_version }}</td>
+                        <td>{{ d.code_version }}</td>
+                        <td>{{ d.fw_version }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <div class="info-text">
+                ℹ️ 디바이스 로그: <code>/api/logs?device_id=...</code> | 디바이스 목록: <code>/api/devices</code>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p>연결된 디바이스가 없습니다</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Deploy Section -->
+        <div class="card">
+            <h2>🚀 배포 명령</h2>
+            <form id="deployForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>업데이트 타입 *</label>
+                        <select name="type" required>
+                            <option value="update_model">Model 업데이트</option>
+                            <option value="update_app">App 업데이트</option>
+                            <option value="update_code">Code 업데이트</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>파일명 *</label>
+                        <input type="text" name="filename" placeholder="example.mxq 또는 app.tar.gz" required>
+                    </div>
+                    <div class="form-group">
+                        <label>버전</label>
+                        <input type="text" name="version" placeholder="1.0.1">
+                    </div>
+                    <div class="form-group">
+                        <label>대상 디바이스 ID (전체: 빈칸)</label>
+                        <input type="text" name="device_id" placeholder="비워두면 모든 디바이스">
+                    </div>
+                </div>
+                <button type="button" onclick="deployUpdate()">배포 실행</button>
+                <div id="deployOutput" class="deploy-output"></div>
+            </form>
+            <div class="info-text">
+                ℹ️ 디바이스 ID를 비워두면 연결된 모든 디바이스에 배포됩니다. 파일명은 위 업로드된 파일 목록에서 확인하세요.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function deployUpdate() {
+            const form = document.getElementById('deployForm');
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
+            const output = document.getElementById('deployOutput');
+
+            output.textContent = '배포 중...';
+            output.classList.add('show');
+
+            try {
+                const response = await fetch('/api/deploy', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (result.ok) {
+                    output.textContent = '✅ 배포 성공!\n\n' + JSON.stringify(result, null, 2);
+                } else {
+                    output.textContent = '❌ 배포 실패\n\n' + JSON.stringify(result, null, 2);
+                }
+            } catch (error) {
+                output.textContent = '❌ 오류 발생: ' + error.message;
+            }
+        }
+
+        // Auto-refresh device status every 10 seconds
+        setInterval(() => {
+            location.reload();
+        }, 30000);
+    </script>
+</body>
+</html>
